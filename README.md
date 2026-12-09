@@ -64,7 +64,7 @@ import {
 
 getTaxonomyById('move') // { id: 'move', label: 'Move', summary: '...' }
 getSpeciesByCode('ctt') // { id: 'cattle', code: 'ctt', label: 'Cattle', ... }
-getModuleById('cattle-move') // { id: 'cattle-move', mounts: { holding: ..., assets: ... }, port: 3204, ... }
+getModuleById('cattle-move') // { id: 'cattle-move', serviceName: 'lis-apps-cattle-move', mounts: { holding: ..., assets: ... }, port: 3204, ... }
 getMountsForModule('cattle-home') // { holding: '/holdings/{cph*3}/cattle', animal: '/animals/cattle', assets: '/assets/cattle-home' }
 getMountPath('cattle-home', 'holding', { cph: '12/345/0001' }) // '/holdings/12/345/0001/cattle'
 getModulesForHub('front-office') // every module whose `hubs` includes 'front-office'
@@ -78,15 +78,16 @@ hydrateModuleMetadata(getModuleById('cattle-move'))
 
 `src/modules.json` is an array. Each entry has these fields:
 
-| Field      | Type     | Meaning                                                                    |
-| ---------- | -------- | -------------------------------------------------------------------------- |
-| `id`       | string   | Module id. Matches the spoke's repo name without the `lis-apps-` prefix.   |
-| `label`    | string   | Name shown to users.                                                       |
-| `mounts`   | object   | URL patterns the hubs mount the spoke on, keyed by mount name (see below). |
-| `port`     | number   | Port the spoke listens on in local development and lis-dev.                |
-| `taxonomy` | string   | `id` of an entry in `src/supported-taxonomies.json`.                       |
-| `species`  | string   | `code` of an entry in `src/supported-species.json`.                        |
-| `hubs`     | string[] | Hubs that serve the module. Each must be one of `HUBS`.                    |
+| Field         | Type     | Meaning                                                                                                                                                              |
+| ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | string   | Module id. Unique.                                                                                                                                                   |
+| `label`       | string   | Name shown to users.                                                                                                                                                 |
+| `serviceName` | string   | The spoke's CDP service name: its host in docker compose and on CDP, and the audience of the service token a hub sends it. Required. Nothing is derived from the id. |
+| `mounts`      | object   | URL patterns the hubs mount the spoke on, keyed by mount name (see below).                                                                                           |
+| `port`        | number   | Port the spoke listens on in local development and lis-dev.                                                                                                          |
+| `taxonomy`    | string   | `id` of an entry in `src/supported-taxonomies.json`.                                                                                                                 |
+| `species`     | string   | `code` of an entry in `src/supported-species.json`.                                                                                                                  |
+| `hubs`        | string[] | Hubs that serve the module. Each must be one of `HUBS`.                                                                                                              |
 
 For example:
 
@@ -94,6 +95,7 @@ For example:
 {
   "id": "cattle-move",
   "label": "Move for Cattle",
+  "serviceName": "lis-apps-cattle-move",
   "mounts": {
     "holding": "/holdings/{cph*3}/cattle/move",
     "assets": "/assets/cattle-move"
@@ -124,8 +126,8 @@ and both build links with `getMountPath`. A spoke serves its built CSS and JavaS
 
 ### Adding a module
 
-1. Create the spoke app. Name the repo `lis-apps-<id>`.
-2. Add the entry to `src/modules.json`. Use a unique `id`, `mounts` and `port`.
+1. Create the spoke app with `.bin/new-spoke` in lis-dev, which copies `templates/unicorn-home`.
+2. Add the entry to `src/modules.json`. Use a unique `id`, `serviceName`, `mounts` and `port`.
 3. If the species or taxonomy is new, add it to `src/supported-species.json` or
    `src/supported-taxonomies.json` first.
 4. Add a compose file for the spoke under `.tools/compose` in
@@ -134,7 +136,7 @@ and both build links with `getMountPath`. A spoke serves its built CSS and JavaS
 
 The hubs need no route changes. `createProxyPlugin` in
 [lis-hubs-infra-core](https://github.com/DEFRA/lis-hubs-infra-core) reads `getModulesForHub` and
-adds a proxy route for each of the module's mounts, forwarding to the service `lis-apps-<id>` on its
+adds a proxy route for each of the module's mounts, forwarding to the service named by the entry's `serviceName` on its
 `port` (in local development) with the path unchanged. Spokes also read their mounts from here through
 [lis-infra-ui-services](https://github.com/DEFRA/lis-infra-ui-services).
 

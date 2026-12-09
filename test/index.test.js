@@ -126,3 +126,25 @@ test('hydrates unknown labels with their original identifiers', () => {
   )
   assert.equal(hydrateModuleMetadata(null), null)
 })
+
+test('every module names its service', () => {
+  for (const module of MODULES) {
+    assert.equal(
+      typeof module.serviceName,
+      'string',
+      `${module.id} has no serviceName`
+    )
+    assert.ok(module.serviceName.length > 0, `${module.id} has no serviceName`)
+  }
+})
+
+test('the live spokes keep their service names', () => {
+  for (const id of [
+    'cattle-home',
+    'cattle-register',
+    'cattle-move',
+    'cattle-death'
+  ]) {
+    assert.equal(getModuleById(id)?.serviceName, `lis-apps-${id}`)
+  }
+})

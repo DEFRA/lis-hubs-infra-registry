@@ -2,6 +2,7 @@
   {
     "id": "cattle-register",
     "label": "Register for Cattle",
+    "serviceName": "lis-apps-cattle-register",
     "mounts": {
       "holding": "/holdings/{cph*3}/cattle/register",
       "assets": "/assets/cattle-register"
@@ -14,6 +15,7 @@
   {
     "id": "cattle-move",
     "label": "Move for Cattle",
+    "serviceName": "lis-apps-cattle-move",
     "mounts": {
       "holding": "/holdings/{cph*3}/cattle/move",
       "assets": "/assets/cattle-move"
@@ -26,6 +28,7 @@
   {
     "id": "cattle-death",
     "label": "Death for Cattle",
+    "serviceName": "lis-apps-cattle-death",
     "mounts": {
       "holding": "/holdings/{cph*3}/cattle/death",
       "assets": "/assets/cattle-death"
@@ -38,6 +41,7 @@
   {
     "id": "cattle-home",
     "label": "Cattle",
+    "serviceName": "lis-apps-cattle-home",
     "mounts": {
       "holding": "/holdings/{cph*3}/cattle",
       "animal": "/animals/cattle",
